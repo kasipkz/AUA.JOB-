@@ -82,6 +82,12 @@ body{overflow-x:hidden;background:radial-gradient(120% 60% at 80% 0%,#0a1c3d 0%,
 .wave{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(680px,160vw);max-width:none;margin:0;z-index:0;opacity:.95}
 #results{position:relative;z-index:1;padding-bottom:24px}
 @media(max-width:380px){.online{font-size:13px}.timer{padding:7px 12px}.search select{width:102px}}
+
+:root{color-scheme:dark}
+.search input{color:#fff;-webkit-text-fill-color:#fff;caret-color:var(--gold)}
+.search input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #0a1224 inset;-webkit-text-fill-color:#fff;border-radius:40px}
+.ai{margin-top:22px;padding:16px 18px;border:1px solid #2b4466;border-radius:20px;background:rgba(7,16,31,.88)}
+.ai b{color:var(--gold)} .ai p{margin:6px 0 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -101,32 +107,10 @@ body{overflow-x:hidden;background:radial-gradient(120% 60% at 80% 0%,#0a1c3d 0%,
 const $=id=>document.getElementById(id);
 ["Алматы","Астана","Шымкент","Қарағанды","Ақтөбе","Тараз","Павлодар","Өскемен","Семей","Атырау","Қостанай","Қызылорда","Орал","Петропавл","Ақтау","Түркістан","Көкшетау","Талдықорған"]
 .forEach(c=>$("city").add(new Option("📍 "+c,c)));
-// Сайттарда вакансиялар көбіне орысша жазылады
-const ru={"жүргізуші":"водитель","сатушы":"продавец","курьер":"курьер","аспазшы":"повар","күзетші":"охранник","бухгалтер":"бухгалтер","мұғалім":"учитель","оператор":"оператор"};
-const areas={"":40,"Астана":159,"Алматы":160};
 function search(){
   const raw=$("q").value.trim(),city=$("city").value;
-  const word=ru[raw.toLowerCase()]||raw;
-  const e=encodeURIComponent;
-  const hhText=areas[city]?word:(word+" "+city).trim();
-  const sites=[
-    ["💼","HeadHunter (hh.kz)","Компаниялардың вакансиялары",`https://hh.kz/search/vacancy?text=${e(hhText)}&area=${areas[city]||40}`],
-    ["🏛️","Enbek.kz","Мемлекеттік еңбек биржасы",word?`https://www.enbek.kz/ru/search/vacancy?prof=${e(word)}`:"https://www.enbek.kz/ru/search/vacancy"],
-    ["📦","OLX Жұмыс","Жеке хабарландырулар",word?`https://www.olx.kz/rabota/q-${e(word.replace(/\s+/g,"-"))}/`:"https://www.olx.kz/rabota/"],
-    ["🌐","Google","Барлық сайттан іздеу",`https://www.google.com/search?q=${e(("вакансия "+word+" "+(city||"Казахстан")).trim())}`]
-  ];
   const box=$("results");
-  box.innerHTML="";
-  const h=document.createElement("h2");
-  h.textContent=`${raw||"Барлық жұмыс"}, ${city||"Қазақстан"}`;
-  box.append(h);
-  sites.forEach(([icon,title,desc,url])=>{
-    const a=document.createElement("a");
-    a.className="job";a.href=url;a.target="_blank";a.rel="noopener";
-    a.innerHTML=`<span class="job-icon">${icon}</span><span><b>${title}</b><small>${desc}</small></span><span>Ашу</span>`;
-    box.append(a);
-  });
-  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  box.innerHTML='<div class="ai"><b>AUA JOB ИИ</b><p>'+(raw?('«'+raw+'»'+(city?', '+city:'')+' бойынша іздеп жатырмын...'):'Қандай жұмыс іздейсің? Жазып жібер.')+'</p></div>';
 }
 $("city").value="Астана";
 const net=()=>{$("net").textContent=navigator.onLine?"Онлайн":"Офлайн";$("net").classList.toggle("off",!navigator.onLine)};
