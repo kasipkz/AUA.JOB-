@@ -82,12 +82,7 @@ body{overflow-x:hidden;background:radial-gradient(120% 60% at 80% 0%,#0a1c3d 0%,
 .wave{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(680px,160vw);max-width:none;margin:0;z-index:0;opacity:.95}
 #results{position:relative;z-index:1;padding-bottom:24px}
 @media(max-width:380px){.online{font-size:13px}.timer{padding:7px 12px}.search select{width:102px}}
-
-:root{color-scheme:dark}
-.search input{color:#fff;-webkit-text-fill-color:#fff;caret-color:var(--gold)}
-.search input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #0a1224 inset;-webkit-text-fill-color:#fff;border-radius:40px}
-.ai{margin-top:22px;padding:16px 18px;border:1px solid #2b4466;border-radius:20px;background:rgba(7,16,31,.88)}
-.ai b{color:var(--gold)} .ai p{margin:6px 0 0;line-height:1.5}
+:root{color-scheme:dark}.search input{color:#fff;-webkit-text-fill-color:#fff}.search input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px #0a1224 inset;-webkit-text-fill-color:#fff}.ai{margin-top:22px;padding:16px 18px;border:1px solid #2b4466;border-radius:20px;background:rgba(7,16,31,.88);position:relative;z-index:1}.ai b{color:var(--gold)}.ai p{margin:6px 0 0;line-height:1.5}.dots:after{content:"...";animation:d 1s infinite}@keyframes d{50%{opacity:.2}}
 </style>
 </head>
 <body>
@@ -107,10 +102,23 @@ body{overflow-x:hidden;background:radial-gradient(120% 60% at 80% 0%,#0a1c3d 0%,
 const $=id=>document.getElementById(id);
 ["Алматы","Астана","Шымкент","Қарағанды","Ақтөбе","Тараз","Павлодар","Өскемен","Семей","Атырау","Қостанай","Қызылорда","Орал","Петропавл","Ақтау","Түркістан","Көкшетау","Талдықорған"]
 .forEach(c=>$("city").add(new Option("📍 "+c,c)));
-function search(){
-  const raw=$("q").value.trim(),city=$("city").value;
-  const box=$("results");
-  box.innerHTML='<div class="ai"><b>AUA JOB ИИ</b><p>'+(raw?('«'+raw+'»'+(city?', '+city:'')+' бойынша іздеп жатырмын...'):'Қандай жұмыс іздейсің? Жазып жібер.')+'</p></div>';
+const WORKER_URL="https://aua-job.fokuskadam.workers.dev";
+const hist=[];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function search(){
+  const raw=$("q").value.trim(),city=$("city").value,box=$("results");
+  if(!raw){box.innerHTML='<div class="ai"><b>AUA JOB ИИ</b><p>Қандай жұмыс іздейсің? Жазып жібер.</p></div>';return}
+  hist.push({role:"user",content:raw+(city?" (қала: "+city+")":"")});
+  box.innerHTML='<div class="ai"><b>AUA JOB ИИ</b><p class="dots">Ойланып жатырмын</p></div>';
+  try{
+    const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist})});
+    if(!r.ok)throw 0;
+    const ans=(await r.json()).reply.trim();
+    hist.push({role:"assistant",content:ans});
+    box.innerHTML='<div class="ai"><b>AUA JOB ИИ</b><p>'+esc(ans).replace(/
+/g,"<br>")+'</p></div>';
+  }catch(e){box.innerHTML='<div class="ai"><b>AUA JOB ИИ</b><p>Қазір байланыс жоқ, сәлден соң қайта жазып көрші.</p></div>'}
+  $("q").value="";$("q").placeholder="Жауап жаз...";
 }
 $("city").value="Астана";
 const net=()=>{$("net").textContent=navigator.onLine?"Онлайн":"Офлайн";$("net").classList.toggle("off",!navigator.onLine)};
