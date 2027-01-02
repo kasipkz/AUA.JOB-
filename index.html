@@ -104,7 +104,7 @@ const $=id=>document.getElementById(id);
 .forEach(c=>$("city").add(new Option("📍 "+c,c)));
 const WORKER_URL="https://aua-job.fokuskadam.workers.dev";
 const hist=[];
-const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\* /gm,"• ").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#ffd24d;word-break:break-all">$1</a>');
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\* /gm,"• ").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="display:inline-block;background:#ffd24d;color:#111;font-weight:700;padding:6px 14px;border-radius:999px;text-decoration:none;margin:4px 0">Вакансияны ашу ↗</a>');
 document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();search()});
 async function search(){
   const raw=$("q").value.trim(),city=$("city").value,box=$("results");
